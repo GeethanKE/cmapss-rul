@@ -19,7 +19,7 @@ jobs:
         run: |
           docker run -d --name predictor -p 127.0.0.1:8000:8000 rul
           trap 'docker logs predictor; docker stop predictor' EXIT
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/health
+          curl --retry 15 --retry-all-errors --retry-delay 1 --max-time 3 -fsS http://127.0.0.1:8000/health
           docker run --rm --network host -v "$PWD/verify.py:/srv/verify.py:ro" rul python verify.py
       - name: Check metrics, input validation and drift
         run: |
