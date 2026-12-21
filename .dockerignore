@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!inference.py
+!api.py
+!models.json
+!Dockerfile
