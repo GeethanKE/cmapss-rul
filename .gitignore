@@ -1,0 +1,12 @@
+.DS_Store
+*.zip
+*.log
+*.pyc
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.pt
+.env
+data/
+k6-*.json
