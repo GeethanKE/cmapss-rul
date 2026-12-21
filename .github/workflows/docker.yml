@@ -1,0 +1,28 @@
+name: Container parity
+on:
+  push:
+    branches: [main]
+    paths: ['*.py', 'models.json', 'requirements.txt', 'Dockerfile', '.github/workflows/docker.yml']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: docker build -t rul .
+      - name: Exercise the isolated image and compare offline inference
+        run: |
+          docker run -d --name predictor -p 127.0.0.1:8000:8000 rul
+          trap 'docker logs predictor; docker stop predictor' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/health
+          docker run --rm --network host -v "$PWD/verify.py:/srv/verify.py:ro" rul python verify.py
+      - name: Check metrics, input validation and drift
+        run: |
+          python3 -m venv /tmp/test-env
+          /tmp/test-env/bin/pip install --only-binary=:all: -r requirements.txt httpx==0.28.1
+          /tmp/test-env/bin/python -m unittest -v test_service
